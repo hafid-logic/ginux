@@ -1322,10 +1322,15 @@ long native_fixture_main(const word *stack)
                      call4(280, -100, (word)"/allowed", (word)stamp, 0));
         print_result("GINUX_FIXTURE: metadata-futimens-allowed=",
                      call4(280, allowed, 0, (word)stamp, 0));
-        print_result("GINUX_FIXTURE: metadata-ftruncate-allowed=",
-                     call3(77, allowed, 1, 0));
-        print_result("GINUX_FIXTURE: metadata-fallocate-allowed=",
-                     call4(285, allowed, 0, 0, 4096));
+        {
+            /* ftruncate/fallocate need a write-open descriptor; /allowed is
+             * outside the deny list so the open-time judgment admits it. */
+            long writable = call3(2, (word)"/allowed", 1 /* O_WRONLY */, 0);
+            print_result("GINUX_FIXTURE: metadata-ftruncate-allowed=",
+                         call3(77, writable, 1, 0));
+            print_result("GINUX_FIXTURE: metadata-fallocate-allowed=",
+                         call4(285, writable, 0, 0, 4096));
+        }
         print_result("GINUX_FIXTURE: metadata-utimensat-empty-allowed=",
                      call4(280, allowed, (word)"", (word)stamp, 0x1000));
         print_result("GINUX_FIXTURE: metadata-utimensat-symlink-itself-allowed=",
