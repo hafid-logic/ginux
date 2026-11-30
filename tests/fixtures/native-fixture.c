@@ -1312,10 +1312,20 @@ long native_fixture_main(const word *stack)
                      call5(190, denied, (word)"user.ginux", (word)"x", 1, 0));
         print_result("GINUX_FIXTURE: metadata-fremovexattr-denied=",
                      call3(199, denied, (word)"user.ginux", 0));
+        /* ftruncate and fallocate mutate the file through the descriptor:
+         * the same write-deny judgment as the metadata calls above. */
+        print_result("GINUX_FIXTURE: metadata-ftruncate-denied=",
+                     call3(77, denied, 0, 0));
+        print_result("GINUX_FIXTURE: metadata-fallocate-denied=",
+                     call4(285, denied, 0, 0, 4096));
         print_result("GINUX_FIXTURE: metadata-utimensat-allowed=",
                      call4(280, -100, (word)"/allowed", (word)stamp, 0));
         print_result("GINUX_FIXTURE: metadata-futimens-allowed=",
                      call4(280, allowed, 0, (word)stamp, 0));
+        print_result("GINUX_FIXTURE: metadata-ftruncate-allowed=",
+                     call3(77, allowed, 1, 0));
+        print_result("GINUX_FIXTURE: metadata-fallocate-allowed=",
+                     call4(285, allowed, 0, 0, 4096));
         print_result("GINUX_FIXTURE: metadata-utimensat-empty-allowed=",
                      call4(280, allowed, (word)"", (word)stamp, 0x1000));
         print_result("GINUX_FIXTURE: metadata-utimensat-symlink-itself-allowed=",
